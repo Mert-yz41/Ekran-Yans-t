@@ -1,0 +1,6 @@
+{
+  "name": "Ekran Yansıt",
+  "description": "Aynı Wi-Fi ağındaki iki Android cihaz arasında düşük gecikmeli, sunucusuz yerel ekran yansıtma uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

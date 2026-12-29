@@ -1,0 +1,63 @@
+<resources>
+    <string name="app_name">Ekran Yansıt</string>
+    <string name="home_btn_sender_title">Ekranımı Yansıt</string>
+    <string name="home_btn_receiver_title">Ekranı Burada Göster</string>
+
+    <string name="sender_title">Gönderen Modu</string>
+    <string name="sender_device_label">Cihaz Adı</string>
+    <string name="sender_ip_unavailable">Wi-Fi bağlantısı bulunamadı</string>
+    <string name="sender_pin_label">PIN Kodu</string>
+    <string name="sender_pin_regenerate">Yeni PIN üret</string>
+    <string name="sender_start_btn">Yayını Başlat</string>
+    <string name="sender_stop_btn">Yayını Durdur</string>
+    <string name="sender_status_idle">Hazır</string>
+    <string name="sender_status_waiting">Alıcı bekleniyor…</string>
+    <string name="sender_status_connected">Canlı yayın</string>
+    <string name="sender_status_error">Yayın hatası</string>
+
+    <string name="receiver_title">Alıcı Modu</string>
+    <string name="receiver_searching_title">Gönderen cihaz aranıyor…</string>
+    <string name="receiver_rescan_btn">Yeniden Tara</string>
+    <string name="receiver_found_devices_label">Bulunan Cihazlar</string>
+    <string name="receiver_device_ready">Hazır</string>
+    <string name="receiver_device_busy">Meşgul</string>
+    <string name="receiver_pin_prompt_title">PIN Kodu</string>
+    <string name="receiver_pin_label">4 Haneli PIN</string>
+    <string name="receiver_connect_btn">Bağlan</string>
+    <string name="receiver_connecting">Bağlanılıyor…</string>
+    <string name="receiver_waiting_frame">Görüntü bekleniyor…</string>
+
+    <string name="permission_local_network_title">Yerel Ağ İzni</string>
+    <string name="permission_local_network_desc">Aynı Wi-Fi ağındaki cihaza bağlanmak için izin verin.</string>
+    <string name="permission_grant_btn">İzin Ver</string>
+    <string name="permission_settings_btn">Ayarlar</string>
+    <string name="permission_local_network_denied">Yerel ağ izni reddedildi.</string>
+
+    <string name="err_invalid_pin">4 haneli PIN kodunu girin.</string>
+    <string name="err_no_sender_found">Gönderen cihaz bulunamadı.</string>
+    <string name="err_sender_busy">Seçili cihaz başka bir alıcıya yayın yapıyor.</string>
+    <string name="err_wrong_pin">PIN kodu hatalı.</string>
+    <string name="err_unreachable_ip">Gönderen cihaza ulaşılamadı.</string>
+    <string name="err_connection_lost">Bağlantı koptu.</string>
+    <string name="err_projection_denied">Ekran paylaşım izni reddedildi.</string>
+    <string name="err_port_in_use">Yayın portu kullanımda.</string>
+    <string name="err_encoder_init">Video kodlayıcısı başlatılamadı.</string>
+    <string name="err_decoder_init">Video çözücüsü başlatılamadı.</string>
+    <string name="err_wifi_missing">Wi-Fi bağlantısı yok.</string>
+
+    <string name="notif_channel_name">Ekran Yansıtma Yayını</string>
+    <string name="notif_channel_desc">Aktif yayın bildirimi</string>
+    <string name="notif_title">Ekran Yansıtma Aktif</string>
+    <string name="notif_waiting_auto">Alıcı bekleniyor • %1$s</string>
+    <string name="notif_streaming">Canlı yayın (%1$s)</string>
+    <string name="notif_action_stop">Durdur</string>
+
+    <string name="cd_back">Geri dön</string>
+    <string name="cd_sender_icon">Gönderen</string>
+    <string name="cd_receiver_icon">Alıcı</string>
+    <string name="cd_pin_refresh">Yeni PIN üret</string>
+    <string name="cd_toggle_stats">İstatistikler</string>
+    <string name="cd_disconnect">Bağlantıyı kes</string>
+    <string name="cd_wifi_icon">Wi-Fi</string>
+    <string name="cd_rescan">Yeniden tara</string>
+</resources>

@@ -149,4 +149,30 @@ object NetworkUtils {
     fun getLastReceiverPort(context: Context): String = StreamProtocol.STREAM_PORT.toString()
 
     fun getSavedSenderPort(context: Context): String = StreamProtocol.STREAM_PORT.toString()
+
+    /** Keeps Wi-Fi out of power save, which otherwise delays packets. */
+    fun acquireLowLatencyWifiLock(context: android.content.Context): android.net.wifi.WifiManager.WifiLock? =
+        try {
+            val wifi = context.applicationContext
+                .getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+            val mode = if (android.os.Build.VERSION.SDK_INT >= 34) {
+                android.net.wifi.WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                @Suppress("DEPRECATION")
+                android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            wifi.createWifiLock(mode, "EkranYansit").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (_: Exception) {
+            null
+        }
+
+    fun releaseWifiLock(lock: android.net.wifi.WifiManager.WifiLock?) {
+        try {
+            if (lock?.isHeld == true) lock.release()
+        } catch (_: Exception) {
+        }
+    }
 }

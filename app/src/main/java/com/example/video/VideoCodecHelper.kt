@@ -23,8 +23,8 @@ object VideoCodecHelper {
     const val MIME_AVC = MediaFormat.MIMETYPE_VIDEO_AVC
     const val TARGET_SHORT_EDGE = 1080
     const val TARGET_FPS = 60
-    const val TARGET_BITRATE_BPS = 16_000_000 // 16 Mbps CBR
-    const val I_FRAME_INTERVAL_SEC = 1
+    const val TARGET_BITRATE_BPS = 10_000_000 // 10 Mbps CBR
+    const val I_FRAME_INTERVAL_SEC = 5 // large keyframes cause latency spikes; requested on demand
     const val REPEAT_PREVIOUS_FRAME_AFTER_US = 100_000L // 100 ms
 
     private data class FallbackCandidate(val shortEdge: Int, val fps: Int)
@@ -249,7 +249,7 @@ object VideoCodecHelper {
                 setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
             }
             if (includeLowLatency && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                setInteger(MediaFormat.KEY_LATENCY, 0)
+                setInteger(MediaFormat.KEY_LATENCY, 1)
             }
             if (includeRepeat) {
                 setLong(
@@ -323,6 +323,14 @@ object VideoCodecHelper {
             setInteger(MediaFormat.KEY_PRIORITY, 0) // Real-time priority
             if (lowLatency && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+            }
+            if (lowLatency) {
+                // Vendor switches; decoders ignore the keys they do not know
+                setInteger("vendor.qti-ext-dec-low-latency.enable", 1) // Qualcomm
+                setInteger("vendor.hisi-ext-low-latency-video-dec.video-scene-for-low-latency-req", 1) // Kirin
+                setInteger("vendor.rtc-ext-dec-low-latency.enable", 1) // Exynos
+                setInteger("vendor.low-latency.enable", 1)
+                setInteger("vdec-lowlatency", 1) // MediaTek / Amlogic TVs
             }
         }
     }

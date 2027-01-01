@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import com.example.R
+import com.example.network.NetworkUtils
 import com.example.protocol.StreamProtocol
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,7 +121,7 @@ class ScreenMirrorReceiver(private val context: Context) {
         private const val UDP_PING_INTERVAL_MS = 500L
         private const val TCP_KEEPALIVE_PING_MS = 2_000L
         private const val STATS_PUBLISH_INTERVAL_MS = 1_000L
-        private const val MAX_AUDIO_QUEUE_CHUNKS = 6
+        private const val MAX_AUDIO_QUEUE_CHUNKS = 3
         private const val MAX_SUBMIT_TRACKED = 64
     }
 
@@ -270,6 +271,7 @@ class ScreenMirrorReceiver(private val context: Context) {
 
     private fun runReceiverSession(ip: String, port: Int, pin: String) {
         var s: Socket? = null
+        val wifiLock = NetworkUtils.acquireLowLatencyWifiLock(context)
         try {
             s = Socket()
             s.tcpNoDelay = true
@@ -284,7 +286,7 @@ class ScreenMirrorReceiver(private val context: Context) {
             }
 
             socket = s
-            val input = DataInputStream(BufferedInputStream(s.getInputStream(), 256 * 1024))
+            val input = DataInputStream(BufferedInputStream(s.getInputStream(), 64 * 1024))
             val output = DataOutputStream(BufferedOutputStream(s.getOutputStream(), 32 * 1024))
             outputStream = output
 
@@ -391,6 +393,7 @@ class ScreenMirrorReceiver(private val context: Context) {
             Log.e(TAG, "Receiver unexpected error: ${e.message}", e)
             if (running.get()) failWithError(context.getString(R.string.err_decoder_init))
         } finally {
+            NetworkUtils.releaseWifiLock(wifiLock)
             stopAudioPlayback()
             stopUdpPing()
             safeCloseSocket(s)

@@ -77,8 +77,8 @@ class ScreenCastService : Service() {
         const val EXTRA_PIN = "extra_pin"
 
         private const val VIRTUAL_DISPLAY_NAME = "EkranYansitVirtualDisplay"
-        private const val MAX_QUEUED_VIDEO_FRAMES = 3
-        private const val MAX_QUEUED_VIDEO_BYTES = 750_000 // anti-bloat cap
+        private const val MAX_QUEUED_VIDEO_FRAMES = 6
+        private const val MAX_QUEUED_VIDEO_BYTES = 1_000_000 // anti-bloat cap
         private const val MAX_QUEUED_AUDIO_FRAMES = 3 // ~60 ms max audio queue
 
         fun buildStartIntent(
@@ -113,6 +113,12 @@ class ScreenCastService : Service() {
     private val droppedFrames = AtomicLong(0L)
 
     private var wifiLock: WifiManager.WifiLock? = null
+
+    // Adaptive bitrate: back off when the network can't keep up, recover slowly
+    @Volatile
+    private var liveBitrate = VideoCodecHelper.TARGET_BITRATE_BPS
+    @Volatile
+    private var lastBitrateChangeMs = 0L
     private var serverPort: Int = StreamProtocol.STREAM_PORT
     private var sessionPin: String = ""
     private var discoveryAdvertiser: SenderDiscoveryAdvertiser? = null
@@ -653,6 +659,7 @@ class ScreenCastService : Service() {
                 )
             }
 
+            applyBitrate()
             requestSyncFrame()
         } catch (e: Exception) {
             Log.e(TAG, "Resize failed: ${e.message}", e)
@@ -804,6 +811,7 @@ class ScreenCastService : Service() {
             val wouldOverflow = videoQueue.size >= MAX_QUEUED_VIDEO_FRAMES ||
                 (queuedVideoBytes + data.size) > MAX_QUEUED_VIDEO_BYTES
             if (wouldOverflow) {
+                adjustBitrate(congested = true)
                 val purged = videoQueue.size
                 videoQueue.clear()
                 queuedVideoBytes = 0
@@ -826,6 +834,29 @@ class ScreenCastService : Service() {
         }
         if (shouldRequestSync) {
             requestSyncFrame()
+        }
+    }
+
+    private fun adjustBitrate(congested: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        val waitMs = if (congested) 1_000L else 5_000L
+        if (now - lastBitrateChangeMs < waitMs) return
+        val next = (if (congested) liveBitrate * 7 / 10 else liveBitrate + 500_000)
+            .coerceIn(VideoCodecHelper.MIN_BITRATE_BPS, VideoCodecHelper.TARGET_BITRATE_BPS)
+        lastBitrateChangeMs = now
+        if (next == liveBitrate) return
+        liveBitrate = next
+        applyBitrate()
+    }
+
+    private fun applyBitrate() {
+        val activeCodec = synchronized(encoderLock) { encoder } ?: return
+        try {
+            activeCodec.setParameters(
+                Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, liveBitrate) },
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Bitrate change failed: ${e.message}")
         }
     }
 
@@ -958,6 +989,8 @@ class ScreenCastService : Service() {
             statsWindowStartMs = SystemClock.elapsedRealtime()
             statsFramesSent = 0
             statsBytesSent = 0L
+            liveBitrate = VideoCodecHelper.TARGET_BITRATE_BPS
+            applyBitrate()
 
             val remoteIp = socket.inetAddress.hostAddress ?: "Alıcı"
             discoveryAdvertiser?.updateBusy(true)
@@ -1043,6 +1076,7 @@ class ScreenCastService : Service() {
                         statsWindowStartMs = nowMs
                         statsFramesSent = 0
                         statsBytesSent = 0L
+                        adjustBitrate(congested = false)
                         ScreenCastStateHolder.update {
                             it.copy(
                                 actualFps = fps,

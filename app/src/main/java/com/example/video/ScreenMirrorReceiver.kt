@@ -117,7 +117,7 @@ class ScreenMirrorReceiver(private val context: Context) {
         private const val AUTH_TIMEOUT_MS = 5_000
         private const val STREAM_READ_TIMEOUT_MS = 8_000
         private const val KEYFRAME_REQ_COOLDOWN_MS = 300L
-        private const val INPUT_DEQUEUE_TIMEOUT_US = 15_000L
+        private const val INPUT_DEQUEUE_TIMEOUT_US = 50_000L
         private const val UDP_PING_INTERVAL_MS = 500L
         private const val TCP_KEEPALIVE_PING_MS = 2_000L
         private const val STATS_PUBLISH_INTERVAL_MS = 1_000L

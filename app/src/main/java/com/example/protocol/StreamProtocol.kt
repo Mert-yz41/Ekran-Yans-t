@@ -27,7 +27,7 @@ object StreamProtocol {
     const val DISCOVERY_BEACON_PREFIX = "EKY1"
     const val DISCOVERY_PROBE_MSG = "EKY1_DISCOVER"
     const val UDP_PING_PREFIX = "EKY_PING|"
-    const val SOCKET_BUFFER_BYTES = 128 * 1024 // small on purpose: big buffers add latency
+    const val SOCKET_BUFFER_BYTES = 256 * 1024 // small on purpose: big buffers add latency
 
     const val AUDIO_SAMPLE_RATE = 48_000
     const val AUDIO_CHANNELS = 2

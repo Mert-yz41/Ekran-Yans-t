@@ -23,17 +23,14 @@ object VideoCodecHelper {
     const val MIME_AVC = MediaFormat.MIMETYPE_VIDEO_AVC
     const val TARGET_SHORT_EDGE = 1080
     const val TARGET_FPS = 60
-    const val TARGET_BITRATE_BPS = 10_000_000 // 10 Mbps CBR
+    const val TARGET_BITRATE_BPS = 8_000_000 // starting and maximum bitrate
+    const val MIN_BITRATE_BPS = 2_000_000
     const val I_FRAME_INTERVAL_SEC = 5 // large keyframes cause latency spikes; requested on demand
     const val REPEAT_PREVIOUS_FRAME_AFTER_US = 100_000L // 100 ms
 
     private data class FallbackCandidate(val shortEdge: Int, val fps: Int)
 
     private val CANDIDATES = listOf(
-        FallbackCandidate(1080, 60),
-        FallbackCandidate(1080, 30),
-        FallbackCandidate(900, 60),
-        FallbackCandidate(900, 30),
         FallbackCandidate(720, 60),
         FallbackCandidate(720, 30),
         FallbackCandidate(540, 30),
@@ -52,7 +49,7 @@ object VideoCodecHelper {
 
     /**
      * Picks the best hardware AVC encoder and closest supported resolution/FPS
-     * targeting short edge 1080p @ 60 FPS while preserving the screen's aspect ratio.
+     * targeting short edge 720p @ 60 FPS while preserving the screen's aspect ratio.
      */
     fun selectBestEncoderProfile(screenWidth: Int, screenHeight: Int): EncoderProfile {
         val safeW = screenWidth.coerceAtLeast(320)
@@ -238,6 +235,8 @@ object VideoCodecHelper {
             setInteger(MediaFormat.KEY_FRAME_RATE, profile.fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL_SEC)
             setInteger(MediaFormat.KEY_PRIORITY, 0) // Real-time priority
+            // 90/120 Hz screens would otherwise feed more frames than the target
+            setFloat("max-fps-to-encoder", profile.fps.toFloat())
 
             if (includeCbr) {
                 setInteger(

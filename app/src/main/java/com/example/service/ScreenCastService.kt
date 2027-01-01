@@ -21,6 +21,7 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -76,9 +77,9 @@ class ScreenCastService : Service() {
         const val EXTRA_PIN = "extra_pin"
 
         private const val VIRTUAL_DISPLAY_NAME = "EkranYansitVirtualDisplay"
-        private const val MAX_QUEUED_VIDEO_FRAMES = 8
-        private const val MAX_QUEUED_VIDEO_BYTES = 1_500_000 // ~1.5 MB anti-bloat cap
-        private const val MAX_QUEUED_AUDIO_FRAMES = 6 // ~120 ms max audio queue
+        private const val MAX_QUEUED_VIDEO_FRAMES = 3
+        private const val MAX_QUEUED_VIDEO_BYTES = 750_000 // anti-bloat cap
+        private const val MAX_QUEUED_AUDIO_FRAMES = 3 // ~60 ms max audio queue
 
         fun buildStartIntent(
             context: Context,
@@ -111,6 +112,7 @@ class ScreenCastService : Service() {
     private val awaitingKeyframeAfterDrop = AtomicBoolean(false)
     private val droppedFrames = AtomicLong(0L)
 
+    private var wifiLock: WifiManager.WifiLock? = null
     private var serverPort: Int = StreamProtocol.STREAM_PORT
     private var sessionPin: String = ""
     private var discoveryAdvertiser: SenderDiscoveryAdvertiser? = null
@@ -308,6 +310,7 @@ class ScreenCastService : Service() {
     private fun startProjectionAndServer(resultCode: Int, resultData: Intent) {
         val localIp = NetworkUtils.getLocalIpAddress(this)
         isRunning.set(true)
+        wifiLock = NetworkUtils.acquireLowLatencyWifiLock(this)
         droppedFrames.set(0L)
         latestSps = StreamProtocol.EMPTY_BYTES
         latestPps = StreamProtocol.EMPTY_BYTES
@@ -917,7 +920,7 @@ class ScreenCastService : Service() {
             socket.soTimeout = 5_000
 
             val input = DataInputStream(BufferedInputStream(socket.getInputStream(), 32 * 1024))
-            val output = DataOutputStream(BufferedOutputStream(socket.getOutputStream(), 256 * 1024))
+            val output = DataOutputStream(BufferedOutputStream(socket.getOutputStream(), 64 * 1024))
 
             // Step 1: Verify 4-digit PIN
             val authPacket = try {
@@ -1131,6 +1134,8 @@ class ScreenCastService : Service() {
         }
 
         encoderLoopActive = false
+        NetworkUtils.releaseWifiLock(wifiLock)
+        wifiLock = null
         isClientConnected.set(false)
         discoveryAdvertiser?.stop()
         clearAllSendQueues()
